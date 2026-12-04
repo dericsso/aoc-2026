@@ -74,7 +74,8 @@ process_file_input :: proc(
 	sort.quick_sort_proc(entries[:], sort_entries)
 	result: u128 = 1
 
-	for entry in entries[0:3] {
+	// Get the last 3 element
+	for entry in entries[len(entries) - 3:] {
 		result *= u128(entry.key)
 	}
 
