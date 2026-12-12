@@ -13,6 +13,33 @@ pub fn solve(allocator: std.mem.Allocator, part: u1, content: []const u8) ![]con
 }
 
 fn solvePartOne(allocator: std.mem.Allocator, input: []const u8) ![]const u8 {
+    const entries = try solveProblem(allocator, input);
+    defer allocator.free(entries);
+
+    const collected = entries[0..3];
+    const result = try calculateAnswer(collected);
+    return try std.fmt.allocPrint(allocator, "{d}", .{result});
+}
+
+fn solvePartTwo(allocator: std.mem.Allocator, input: []const u8) ![]const u8 {
+    const entries = try solveProblem(allocator, input);
+    defer allocator.free(entries);
+
+    const collected = entries[entries.len - 3 .. entries.len];
+    const result = try calculateAnswer(collected);
+    return try std.fmt.allocPrint(allocator, "{d}", .{result});
+}
+
+fn calculateAnswer(entries: []Entry) !u32 {
+    var result: u32 = 1;
+    for (entries) |entry| {
+        const parsed = try std.fmt.parseInt(u32, entry.key, 10);
+        result *= parsed;
+    }
+    return result;
+}
+
+fn solveProblem(allocator: std.mem.Allocator, input: []const u8) ![]Entry {
     const trimmed = std.mem.trim(u8, input, " \t\r\n");
     var splitted = std.mem.splitScalar(u8, trimmed, '\n');
 
@@ -26,21 +53,9 @@ fn solvePartOne(allocator: std.mem.Allocator, input: []const u8) ![]const u8 {
     }
 
     const entries = try toEntryList(allocator, map);
-    defer allocator.free(entries);
     std.mem.sort(Entry, entries, SortOption.Descending, sortEntry);
 
-    const collected = entries[0..3];
-    var result: u32 = 1;
-
-    for (collected) |entry| {
-        const parsed = try std.fmt.parseInt(u32, entry.key, 10);
-        result *= parsed;
-    }
-    return try std.fmt.allocPrint(allocator, "{d}", .{result});
-}
-
-fn solvePartTwo(_: std.mem.Allocator, _: []const u8) ![]const u8 {
-    return "Not implemented yet";
+    return entries;
 }
 
 fn toEntryList(allocator: std.mem.Allocator, map: std.StringHashMapUnmanaged(u8)) ![]Entry {
@@ -91,8 +106,41 @@ test "Part One - Example Entry 1" {
 
     const allocator = std.testing.allocator;
 
-    const result = try solve(allocator, 1, inputs);
+    const result = try solve(allocator, 0, inputs);
     defer allocator.free(result);
 
     try std.testing.expectEqualStrings(result, "186276");
+}
+
+test "Part Two - Example Entry 1" {
+    const inputs =
+        \\57
+        \\57
+        \\55
+        \\57
+        \\76
+        \\78
+        \\57
+        \\45
+        \\43
+        \\78
+        \\43
+        \\76
+        \\43
+        \\78
+        \\57
+        \\45
+        \\57
+        \\76
+        \\43
+        \\43
+        \\76
+    ;
+
+    const allocator = std.testing.allocator;
+
+    const result = try solve(allocator, 1, inputs);
+    defer allocator.free(result);
+
+    try std.testing.expectEqualStrings(result, "193050");
 }
