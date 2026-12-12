@@ -40,8 +40,7 @@ fn calculateAnswer(entries: []Entry) !u32 {
 }
 
 fn solveProblem(allocator: std.mem.Allocator, input: []const u8) ![]Entry {
-    const trimmed = std.mem.trim(u8, input, " \t\r\n");
-    var splitted = std.mem.splitScalar(u8, trimmed, '\n');
+    var splitted = std.mem.splitScalar(u8, input, '\n');
 
     // It's not a string : char map, but rather string : int map
     var map: std.StringHashMapUnmanaged(u8) = .empty;

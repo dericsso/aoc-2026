@@ -1,7 +1,7 @@
 const std = @import("std");
 const Io = std.Io;
 
-const FILE_PATHS = [_][]const u8{"inputs/day_one.txt"};
+const FILE_PATHS = [_][]const u8{ "inputs/day_one.txt", "inputs/day_two.txt" };
 const answers = @import("answers/answers.zig");
 
 const SolveFunction = *const fn (std.mem.Allocator, u1, []const u8) anyerror![]const u8;
@@ -16,8 +16,9 @@ pub fn main(init: std.process.Init) !void {
 
     const file_path = FILE_PATHS[question_day - 1];
 
-    const file_content = try readFile(io, arena, file_path);
-    const solvers = [_]SolveFunction{answers.day_one.solve};
+    var file_content = try readFile(io, arena, file_path);
+    file_content = std.mem.trim(u8, file_content, " \t\r\n");
+    const solvers = [_]SolveFunction{ answers.day_one.solve, answers.day_two.solve };
 
     const answer = try solvers[question_day - 1](arena, @intCast(part_number - 1), file_content);
     std.debug.print("Answer is: {s}", .{answer});
