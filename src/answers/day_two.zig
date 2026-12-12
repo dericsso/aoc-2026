@@ -12,48 +12,51 @@ pub fn solve(allocator: std.mem.Allocator, part: u1, input: []const u8) ![]const
 }
 
 fn solvePartOne(allocator: std.mem.Allocator, input: []const u8) ![]const u8 {
-    // Map of char : int
-    var instruction_map = try createInstructionMap(allocator);
-    defer instruction_map.deinit(allocator);
-
-    var starting_position: usize = instruction_map.get('r') orelse 0;
+    var starting_char: u8 = 'r';
     var distance_travelled: u32 = 0;
 
     for (input) |char| {
-        const distance: u32 = calculateDistance(@intCast(starting_position), char, instruction_map);
+        const distance: usize = calculateDistance(starting_char, char);
 
-        distance_travelled += distance;
-        starting_position = distance_travelled % ROYGBV.len;
+        distance_travelled += @intCast(distance);
+        starting_char = ROYGBV[distance_travelled % ROYGBV.len];
     }
 
     return allocator.print("{d}", .{distance_travelled});
 }
 
-fn solvePartTwo(_: std.mem.Allocator, _: []const u8) ![]const u8 {
+fn solvePartTwo(allocator: std.mem.Allocator, input: []const u8) ![]const u8 {
+    var char_count_map = try createCharCountMap(allocator, input);
+    defer char_count_map.deinit(allocator);
+
     return "";
 }
 
-fn calculateDistance(startingPoint: u8, endPoint: u8, instruction_map: std.AutoHashMapUnmanaged(u8, u8)) u32 {
-    // Its not possible for the key to not exist, according to AoC 2026 Day two problem
-    // Because the key is already in the ROYGBV string
-    const value = instruction_map.get(endPoint) orelse unreachable;
+fn calculateDistance(startingPoint: u8, endPoint: u8) usize {
+    const starting_index = findIndex(startingPoint) orelse unreachable;
+    const endpoint_index = findIndex(endPoint) orelse unreachable;
 
-    if (startingPoint == value) {
+    if (starting_index == endpoint_index) {
         return @as(u8, ROYGBV.len);
     }
 
     // We are AHEAD, for instance, going from v to b
-    if (startingPoint > value) {
-        return @as(u32, @intCast(ROYGBV.len)) - (startingPoint - value);
+    if (starting_index > endpoint_index) {
+        return ROYGBV.len - (starting_index - endpoint_index);
     }
 
-    return @intCast(@abs(@as(i16, value) - @as(i16, startingPoint)));
+    return endpoint_index - starting_index;
 }
 
-fn createInstructionMap(allocator: std.mem.Allocator) !std.AutoHashMapUnmanaged(u8, u8) {
-    var map: std.AutoHashMapUnmanaged(u8, u8) = .empty;
-    for (ROYGBV, 0..) |char, index| {
-        try map.put(allocator, char, @intCast(index));
+fn findIndex(needle: u8) ?usize {
+    return std.mem.findScalar(u8, ROYGBV, needle);
+}
+
+fn createCharCountMap(allocator: std.mem.Allocator, full_instructions: []const u8) !std.AutoHashMapUnmanaged(u8, u16) {
+    var map: std.AutoHashMapUnmanaged(u8, u16) = .empty;
+    for (full_instructions) |char| {
+        const current = map.get(char) orelse 0;
+        try map.put(allocator, char, current + 1);
     }
     return map;
 }
@@ -101,3 +104,14 @@ test "Part One - Example Entry 4" {
 
     try std.testing.expectEqualStrings(result, "35");
 }
+
+// test "Part Two - Example Entry 1" {
+//     const inputs = "rybryb";
+//
+//     const allocator = std.testing.allocator;
+//
+//     const result = try solve(allocator, 0, inputs);
+//     defer allocator.free(result);
+//
+//     try std.testing.expectEqualStrings(result, "32");
+// }
