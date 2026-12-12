@@ -6,9 +6,9 @@ const Entry = struct { key: []const u8, count: u8 };
 const SortOption = enum(u1) { Descending, Ascending };
 
 pub fn solve(allocator: std.mem.Allocator, part: u1, content: []const u8) ![]const u8 {
-    switch (part - 1) {
+    switch (part) {
         0 => return try solvePartOne(allocator, content),
-        1 => return "",
+        1 => return try solvePartTwo(allocator, content),
     }
 }
 
@@ -37,6 +37,10 @@ fn solvePartOne(allocator: std.mem.Allocator, input: []const u8) ![]const u8 {
         result *= parsed;
     }
     return try std.fmt.allocPrint(allocator, "{d}", .{result});
+}
+
+fn solvePartTwo(_: std.mem.Allocator, _: []const u8) ![]const u8 {
+    return "Not implemented yet";
 }
 
 fn toEntryList(allocator: std.mem.Allocator, map: std.StringHashMapUnmanaged(u8)) ![]Entry {

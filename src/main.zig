@@ -9,11 +9,17 @@ const SolveFunction = *const fn (std.mem.Allocator, u1, []const u8) anyerror![]c
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const arena = init.arena.allocator();
+    const args = try init.minimal.args.toSlice(arena);
 
-    const file_content = try readFile(io, arena, FILE_PATHS[0]);
+    const question_day = try std.fmt.parseInt(u8, if (args.len > 1) args[1] else "1", 10);
+    const part_number = try std.fmt.parseInt(u8, if (args.len > 2) args[2] else "1", 10);
+
+    const file_path = FILE_PATHS[question_day - 1];
+
+    const file_content = try readFile(io, arena, file_path);
     const solvers = [_]SolveFunction{answers.day_one.solve};
 
-    const answer = try solvers[0](arena, 1, file_content);
+    const answer = try solvers[question_day - 1](arena, @intCast(part_number - 1), file_content);
     std.debug.print("Answer is: {s}", .{answer});
 }
 
