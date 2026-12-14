@@ -1,0 +1,9 @@
+# Odin build outputs
+*.bin
+*.o
+*.obj
+*.pdb
+*.out
+*.exe
+/aoc-2026-odin
+/build/
