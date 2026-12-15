@@ -45,7 +45,7 @@ solve_part_two :: proc(content: string) -> (result: string, err: os.Error) {
 
 	distance_travelled: u32 = 0
 
-	builder := strings.builder_make_len(len(content), context.temp_allocator)
+	builder := strings.builder_make_len_cap(0, len(content), context.temp_allocator)
 
 	for i in 0 ..< len(content) {
 		largest_distance, next_rune := find_largest_distance(current_rune, occurence_map)
