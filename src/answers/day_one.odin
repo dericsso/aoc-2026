@@ -31,7 +31,7 @@ solve_day_one :: proc(part: u8, content: string) -> (string, os.Error) {
 	}
 }
 
-@(private)
+@(private = "file")
 solve_part_one :: proc(content: string) -> (result: string, err: os.Error) {
 	sort_order := SortOrder.Descending
 	entries := solve_problem(content, &sort_order) or_return
@@ -42,7 +42,7 @@ solve_part_one :: proc(content: string) -> (result: string, err: os.Error) {
 	return fmt.aprintf("%d", res), nil
 }
 
-@(private)
+@(private = "file")
 calculate_answer :: proc(entries: []Entry) -> u32 {
 	result: u32 = 1
 	for entry in entries {
@@ -53,7 +53,7 @@ calculate_answer :: proc(entries: []Entry) -> u32 {
 	return result
 }
 
-@(private)
+@(private = "file")
 solve_part_two :: proc(content: string) -> (result: string, err: os.Error) {
 	sort_order := SortOrder.Ascending
 	entries := solve_problem(content, &sort_order) or_return
@@ -64,7 +64,7 @@ solve_part_two :: proc(content: string) -> (result: string, err: os.Error) {
 	return fmt.aprintf("%d", res), nil
 }
 
-@(private)
+@(private = "file")
 solve_problem :: proc(
 	content: string,
 	sort_order: ^SortOrder,
@@ -83,13 +83,13 @@ solve_problem :: proc(
 	return entries, nil
 }
 
-@(private)
+@(private = "file")
 sort_entry :: proc(a, b: Entry, data: rawptr) -> bool {
 	order := (^SortOrder)(data)^
 	return a.count < b.count if order == .Ascending else a.count > b.count
 }
 
-@(private)
+@(private = "file")
 count_id_occurences :: proc(ids: []string) -> (result: []Entry, err: os.Error) {
 	occurence_map := make(map[string]u8)
 	defer delete(occurence_map)
@@ -113,7 +113,7 @@ count_id_occurences :: proc(ids: []string) -> (result: []Entry, err: os.Error) {
 }
 
 @(test)
-part_one_test :: proc(t: ^testing.T) {
+day_one_part_one_test :: proc(t: ^testing.T) {
 	testing_map := make(map[string]string)
 
 	inputs := []string {
@@ -153,7 +153,8 @@ part_one_test :: proc(t: ^testing.T) {
 	)
 }
 
-part_two_test :: proc(t: ^testing.T) {
+@(test)
+day_one_part_two_test :: proc(t: ^testing.T) {
 	testing_map := make(map[string]string)
 
 	inputs := []string {
