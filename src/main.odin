@@ -5,7 +5,13 @@ import "core:fmt"
 import "core:os"
 import "core:strconv"
 
-FILE_CONTENTS := []string{"inputs/day_one.txt", "inputs/day_two.txt", "inputs/day_three.txt"}
+FILE_CONTENTS := []string {
+	"inputs/day_one.txt",
+	"inputs/day_two.txt",
+	"inputs/day_three.txt",
+	"inputs/day_four.txt",
+	"inputs/day_five.txt",
+}
 
 Solver :: proc(part: u8, content: string) -> (string, os.Error)
 
@@ -25,7 +31,13 @@ main :: proc() {
 		fmt.eprintfln("Error reading file due to: %s", err)
 	}
 
-	solvers := []Solver{answers.solve_day_one, answers.solve_day_two, answers.solve_day_three}
+	solvers := []Solver {
+		answers.solve_day_one,
+		answers.solve_day_two,
+		answers.solve_day_three,
+		answers.solve_day_four,
+		answers.solve_day_five,
+	}
 
 	result, solve_err := solvers[day_index](part, file_content)
 	defer delete(result)
